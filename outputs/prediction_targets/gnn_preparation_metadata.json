@@ -1,0 +1,34 @@
+{
+    "project": "AtmoGraph",
+    "stage": "Week 3 - GNN Data Preparation",
+    "total_nodes": 45,
+    "total_relationships": 108,
+    "node_types": {
+        "suppliers": 5,
+        "manufacturers": 5,
+        "ports": 13,
+        "distributors": 10,
+        "disruption_events": 12
+    },
+    "edge_types": {
+        "suppliers -> supplies_to -> manufacturers": 25,
+        "manufacturers -> ships_via -> ports": 9,
+        "ports -> route_to -> ports": 50,
+        "ports -> delivers_to -> distributors": 12,
+        "ports -> had_disruption -> disruption_events": 12
+    },
+    "route_feature_shape": [
+        50,
+        15
+    ],
+    "route_feature_count": 15,
+    "prediction_targets": [
+        "max_severity",
+        "avg_affected_days"
+    ],
+    "total_ports": 13,
+    "observed_target_ports": 4,
+    "unknown_target_ports": 9,
+    "supervised_training_completed": false,
+    "evaluation_completed": false
+}
