@@ -1,0 +1,52 @@
+{
+    "numerical_features": [
+        "lead_time_days",
+        "volume",
+        "distance_km",
+        "avg_freight_cost_usd",
+        "avg_port_congestion",
+        "dependency_weight"
+    ],
+    "categorical_features": [
+        "transport_mode",
+        "cargo_type"
+    ],
+    "excluded_features": [
+        "avg_delay_days",
+        "disruption_rate",
+        "delayed_rate"
+    ],
+    "scaler_mean": [
+        25.12,
+        18823.9106,
+        7333.6,
+        4058.00908,
+        49.6978,
+        0.260008
+    ],
+    "scaler_scale": [
+        12.143541493320635,
+        8810.144977678196,
+        3826.155579690925,
+        1560.12421216044,
+        1.1164388026219805,
+        0.20096868794914297
+    ],
+    "encoded_feature_columns": [
+        "lead_time_days",
+        "volume",
+        "distance_km",
+        "avg_freight_cost_usd",
+        "avg_port_congestion",
+        "dependency_weight",
+        "transport_mode_Air",
+        "transport_mode_Rail",
+        "transport_mode_Road",
+        "transport_mode_Sea",
+        "cargo_type_Agriculture",
+        "cargo_type_Consumer Goods",
+        "cargo_type_Energy",
+        "cargo_type_Manufacturing",
+        "cargo_type_Technology"
+    ]
+}

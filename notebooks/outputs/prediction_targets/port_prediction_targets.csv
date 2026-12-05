@@ -1,0 +1,14 @@
+port_id,max_severity,avg_affected_days,severity_observed,affected_days_observed
+PORT_INNSA,,,False,False
+PORT_INMUN,,,False,False
+PORT_INMAA,,,False,False
+PORT_INCCU,,,False,False
+PORT_CNSHA,2.0,5.0,True,True
+PORT_USNYC,3.0,4.75,True,True
+PORT_JPTYO,3.0,3.5,True,True
+PORT_DEHAM,,,False,False
+PORT_GBFXT,,,False,False
+PORT_FRLEH,,,False,False
+PORT_BRSSZ,,,False,False
+PORT_CAVAN,,,False,False
+PORT_AUBNE,3.0,1.0,True,True
