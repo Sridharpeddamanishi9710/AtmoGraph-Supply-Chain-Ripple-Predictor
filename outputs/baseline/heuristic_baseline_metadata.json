@@ -1,0 +1,43 @@
+{
+    "project": "AtmoGraph",
+    "stage": "Week 4 - Heuristic Ripple Effect Baseline",
+    "source_port": "PORT_INMAA",
+    "total_ports": 13,
+    "total_route_records": 50,
+    "route_influence_formula": "dependency_weight * normalized_volume",
+    "normalized_volume": "(volume - min_volume) / (max_volume - min_volume)",
+    "selected_route_features": [
+        "dependency_weight",
+        "volume"
+    ],
+    "excluded_route_features": {
+        "avg_freight_cost_usd": "Perfectly correlated with distance_km",
+        "avg_port_congestion": "Narrow observed value range",
+        "lead_time_days": "Reserved for delay-related analysis"
+    },
+    "propagation_method": "Cycle-safe strongest simple-path propagation",
+    "maximum_hops": 4,
+    "severity_scenarios": [
+        1,
+        2,
+        3
+    ],
+    "initial_impact_formula": "severity / 3",
+    "validation": {
+        "monotonic_increase": true,
+        "proportional_scaling": true,
+        "all_impact_scores_between_zero_and_one": true,
+        "cycle_prevention": true
+    },
+    "unreachable_ports": [
+        "PORT_INNSA"
+    ],
+    "limitations": [
+        "Heuristic scores are relative estimates, not calibrated probabilities.",
+        "Route feature values were approximately reconstructed using saved scaler metadata.",
+        "The graph contains a limited number of ports and route records.",
+        "Historical disruption labels are available for only four ports.",
+        "Real-world predictive accuracy has not been established."
+    ],
+    "supervised_gnn_training_completed": false
+}

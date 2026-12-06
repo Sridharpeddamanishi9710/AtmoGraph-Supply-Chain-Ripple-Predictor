@@ -1,0 +1,15 @@
+{
+    "model": "AtmoGraphHeteroGNN",
+    "architecture": "Two-layer Heterogeneous GraphSAGE",
+    "hidden_channels": 32,
+    "dropout_rate": 0.2,
+    "total_parameters": 22912,
+    "total_nodes": 45,
+    "port_count": 13,
+    "embedding_dimension": 32,
+    "forward_pass_completed": true,
+    "embedding_validation_passed": true,
+    "trained": false,
+    "prediction_evaluation_completed": false,
+    "similarity_interpretation": "Exploratory similarity from untrained embeddings"
+}

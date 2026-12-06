@@ -1,0 +1,3 @@
+Approach,Current output,Training status,Evaluation status
+Heuristic baseline,Multi-hop port impact scores and propagation paths,"Rule-based, no training required",Scenario and monotonicity checks completed
+Heterogeneous GNN,32-dimensional node embeddings and port similarities,"Architecture implemented, not trained",Forward pass and embedding validation completed
