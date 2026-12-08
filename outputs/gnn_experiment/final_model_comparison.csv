@@ -1,0 +1,3 @@
+approach,output,training_status,validation_status,limitation
+Heuristic Baseline,Multi-hop impact scores and propagation paths,Rule-based; no training required,Scenario and severity checks completed,"Relative heuristic scores, not calibrated probabilities"
+Heterogeneous GNN,Port embeddings and embedding similarities,Architecture implemented; not trained,Forward pass and embedding checks completed,Only four ports have observed target labels
