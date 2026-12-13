@@ -3,6 +3,7 @@ from datetime import datetime
 import uuid
 import re
 
+
 def extract_event_date(text):
     date_formats = [
         "%Y-%m-%d",
@@ -11,8 +12,6 @@ def extract_event_date(text):
         "%B %d, %Y",
         "%b %d, %Y"
     ]
-
-    import re
 
     patterns = [
         r"\b\d{4}-\d{2}-\d{2}\b",
@@ -36,13 +35,14 @@ def extract_event_date(text):
 
     return None
 
+
 def create_event(article_id, article_text, entities):
     text = article_text.lower()
 
     # Identify disruption type
     if "strike" in text:
         event_type = "strike"
-    elif "flood" in text:
+    elif "flood" in text or "flooding" in text:
         event_type = "flood"
     elif "fire" in text:
         event_type = "fire"
@@ -55,49 +55,47 @@ def create_event(article_id, article_text, entities):
     entity_name = None
     entity_type = None
 
-    # Detect ports
+    # Detect port names
     port = re.search(
-    r"\b(Port of\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)",
-    article_text
-)
+        r"\bPort of\s+[A-Z][A-Za-z]*(?:(?:\s+(?:and|&)\s+|\s+)[A-Z][A-Za-z]*)*",
+        article_text
+    )
 
     if port:
-        entity_name = port.group()
+        entity_name = port.group().strip()
         entity_type = "PORT"
 
-    # Detect manufacturing companies
     elif "manufacturing companies" in text:
         entity_name = "manufacturing companies"
         entity_type = "INDUSTRY"
 
-    # Detect factory
     elif "factory" in text:
         entity_name = "factory"
         entity_type = "FACILITY"
 
-    # Detect railway
     elif "railway" in text:
         entity_name = "railway"
         entity_type = "INFRASTRUCTURE"
 
-    # Fallback to extracted entities
+    # Fallback to extracted non-location entities
     elif entities:
-        entity_name = entities[0]["entity"]
-        entity_type = entities[0]["type"]
+        for entity in entities:
+            if entity.get("type") != "GPE":
+                entity_name = entity.get("entity")
+                entity_type = entity.get("type")
+                break
 
-    # Identify location
+    # Extract location
     location = None
 
     for entity in entities:
-        if entity["type"] == "GPE":
-            location = entity["entity"]
+        if entity.get("type") == "GPE":
+            location = entity.get("entity")
             break
-
-    # If country is not extracted, use port name
+    # If location is not extracted, use the city in the port name
     if location is None and port:
-        location = port.group(1).replace("Port of ", "")
-
-    # Assign basic sample severity
+        location = port.group().replace("Port of ", "").strip()
+    # Assign rule-based severity
     if any(word in text for word in ["major", "heavy", "emergency"]):
         severity = "high"
     elif event_type == "unknown":
@@ -105,8 +103,7 @@ def create_event(article_id, article_text, entities):
     else:
         severity = "medium"
 
-    
-    # Calculate rule-based confidence score
+    # Calculate rule-based confidence
     confidence = 0.40
 
     if event_type != "unknown":
@@ -119,9 +116,14 @@ def create_event(article_id, article_text, entities):
         confidence += 0.20
 
     confidence = round(min(confidence, 1.0), 2)
+
+    # Extract date only if explicitly available
     event_date = extract_event_date(article_text)
+
     event = {
-        "event_id": "EVT-" + str(uuid.uuid4())[:8],
+        "event_id": "EVT-" + uuid.uuid5(
+            uuid.NAMESPACE_URL, article_id
+        ).hex[:8],
         "article_id": article_id,
         "entity_name": entity_name,
         "entity_type": entity_type,
