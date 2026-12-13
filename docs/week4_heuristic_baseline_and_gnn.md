@@ -87,6 +87,34 @@ The heuristic scores are relative estimates based on selected route attributes a
 
 Week 4 successfully delivered a cycle-safe heuristic ripple effect baseline and an experimental heterogeneous GNN implementation. Both approaches were validated at their current development stages, and their outputs and limitations were documented.
 
-The heuristic baseline provides an initial explainable method for examining disruption propagation. The GNN implementation establishes the foundation for future graph-based representation learning. Further labelled data, model training, evaluation, and application integration are required before reliable predictive claims can be made.
+The heuristic baseline provides an initial explainable method for examining disruption propagation. The GNN implementation establishes the foundation for future graph-based representation learning. Further labelled data, model training, evaluation, and full application integration are required before reliable predictive claims can be made.
 
-Development status: Heuristic baseline completed; experimental GNN architecture and embedding generation completed; supervised training and predictive evaluation pending.
+Development status: Heuristic baseline completed; experimental GNN architecture and embedding generation completed; initial NLP event integration into the API graph and dashboard completed; supervised training and predictive evaluation pending.
+
+## 9. NLP Event and Application Integration (Post-Week 4)
+
+The original structured graph described above contains 45 nodes and 108
+relationships, including 12 structured disruption-event nodes. The application
+now loads five additional NLP event records from
+`outputs/event_records.json` as `disruption_event` nodes. The API graph
+therefore contains 50 nodes and 108 relationships, including 17 disruption
+events. No relationships are added for the NLP records.
+
+The five sample events are included in the FastAPI `/graph` response and
+rendered by the React dashboard with an NLP marker. The loader preserves
+available event fields and null values, and rejects duplicate or conflicting
+event IDs. The original graph nodes, relationships, heuristic route logic, and
+GNN artifacts remain unchanged.
+
+All five sample events currently have null `event_date` and
+`matched_node_id` values. Their dates are not present in the sample news text,
+and the events have not been mapped to graph nodes. Consequently, they are
+visible in the graph but do not participate in port relationships or heuristic
+ripple propagation.
+
+The heterogeneous GraphSAGE prototype remains untrained. Its checked-in
+features and embeddings correspond to the original 45-node structured graph;
+the five NLP events have not been added to the GNN feature artifacts or used
+to regenerate embeddings. Only four of the thirteen ports have observed
+disruption target labels, so supervised training and predictive evaluation
+remain pending.

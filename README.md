@@ -29,14 +29,19 @@ Contains the entities and relationships required to construct the heterogeneous 
 - Distributors
 - Disruption Events
 
-**Current graph statistics:**
+**Original structured graph statistics (before NLP event integration):**
 - Total nodes: 45
 - Total relationships: 108
 - Suppliers: 5
 - Manufacturers: 5
 - Ports: 13
 - Distributors: 10
-- Disruption events: 12
+- Structured disruption events: 12
+
+The application adds five NLP-extracted disruption-event nodes to this graph.
+The current API graph therefore contains **50 nodes and 108 relationships**:
+17 disruption-event nodes in total (12 structured and 5 NLP). The five NLP
+events do not add relationships.
 
 ### 2. Port and Route Dataset
 
@@ -80,15 +85,16 @@ Unknown historical values are retained as missing targets rather than incorrectl
 
 ### 4. News and External Disruption Information
 
-News and external disruption information are planned inputs for the NLP component.
+An initial NLP event-extraction and graph-integration path is implemented using
+five sample news records. The event output is stored in
+`outputs/event_records.json` and the API loader exposes each record as a
+`disruption_event` node with its available event fields. The React dashboard
+renders these nodes and distinguishes them with an NLP marker.
 
-The objective is to:
-- Collect relevant supply chain and port disruption news.
-- Extract named entities.
-- Identify disruption events.
-- Map extracted entities and events to the supply chain graph.
-
-This component is under development.
+The current sample events have no available dates and no matched graph node
+IDs. They remain visible as event nodes, but no port relationships are created
+for them. Entity-to-node mapping, date enrichment, and broader news collection
+remain future work.
 
 ### Dataset Usage
 
@@ -99,7 +105,12 @@ This component is under development.
 | Port Disruption Data | Prediction Target Preparation | Prepare historical disruption targets |
 | News and External Information | NLP Module | Extract disruption events and entities |
 
-**Data transparency:** The current graph combines structured records with manually approximated geographic information. Historical disruption records, prepared scenarios and external news information are treated according to their actual availability. Complete historical coverage and external news integration remain under development.
+**Data transparency:** The original structured graph combines prepared records
+with manually approximated geographic information. The API graph adds five
+sample NLP events without changing the original 108 relationships. Their
+unmatched node IDs and unavailable dates remain null; the events are not
+presented as linked port disruptions. Complete historical coverage and
+production news integration remain under development.
 
 ## My Role: Team Leader, Data Scientist & GNN Developer
 
@@ -137,23 +148,29 @@ My responsibilities include:
 | PyTorch Geometric | Heterogeneous GNN implementation |
 | Scikit-learn | Feature encoding and scaling |
 | Matplotlib | Graph visualization |
-| Neo4j | Graph database |
-| FastAPI | Planned backend integration |
-| React | Planned frontend development |
-| D3.js / React Flow | Planned interactive network visualization |
+| Neo4j | Planned graph database integration |
+| FastAPI | REST API and frontend integration |
+| React | Dashboard frontend |
+| React Flow | Interactive network visualization |
 | Git and GitHub | Version control and collaboration |
 
 ## Project Architecture
 
-The planned system consists of the following components:
+The current application consists of the following components:
 
 1. **Data Processing:** Collect, inspect and preprocess supply chain datasets.
-2. **Graph Database:** Represent suppliers, manufacturers, ports, distributors and their relationships.
+2. **Graph Data:** The API loads the prepared heterogeneous graph into
+   NetworkX. Neo4j database integration remains planned.
 3. **NLP Module:** Extract disruption events and relevant entities from news sources.
 4. **Heuristic Baseline:** Estimate ripple effects using route influence and graph propagation.
 5. **GNN Module:** Generate graph-based node representations for experimental disruption analysis.
-6. **Backend:** Expose analysis and model outputs through FastAPI.
-7. **Frontend:** Display supply chain networks and disruption information through an interactive interface.
+6. **Backend:** FastAPI loads the graph artifacts, exposes the graph and GNN
+   artifacts, and provides heuristic ripple analysis.
+7. **Frontend:** A React dashboard uses React Flow to display the network,
+   including the five NLP event nodes.
+
+The heuristic uses the existing route relationships. The five NLP event nodes
+are currently unconnected and therefore do not affect heuristic propagation.
 
 ## Work Completed: Week 1 to Week 4
 
@@ -203,14 +220,18 @@ The planned system consists of the following components:
 
 | Component | Count |
 |---|---:|
-| Total Nodes | 45 |
+| Original Structured Nodes | 45 |
 | Total Relationships | 108 |
 | Suppliers | 5 |
 | Manufacturers | 5 |
 | Ports | 13 |
 | Distributors | 10 |
-| Disruption Events | 12 |
+| Structured Disruption Events | 12 |
 | Route Connections | 50 |
+
+The API graph adds five NLP disruption-event nodes, for a current total of
+**50 nodes and 108 relationships**. The disruption-event total in that API
+graph is 17. No relationships are added for the unmatched NLP events.
 
 ### Graph Relationship Types
 
@@ -259,6 +280,10 @@ The experimental implementation successfully:
 
 **Current limitation:** The GNN has not been trained. Only 4 of the 13 ports have observed disruption target labels. Therefore, supervised training and reliable predictive evaluation are not yet established. Embedding similarities are exploratory and should not be interpreted as disruption probabilities.
 
+The checked-in GNN outputs correspond to the original 45-node structured graph.
+The five later NLP event nodes are included in the API graph response, but have
+not been added to the GNN feature artifacts or used to regenerate embeddings.
+
 ## Repository Structure
 
 ```text
@@ -276,11 +301,18 @@ AtmoGraph-Supply-Chain-Ripple-Predictor/
 │   └── week4_heuristic_baseline_and_gnn.md
 │
 ├── outputs/
+│   ├── event_records.json
 │   ├── processed_features/
 │   ├── prediction_targets/
 │   ├── baseline/
 │   └── gnn_experiment/
 │
+├── src/
+│   └── atmo_graph/
+├── dashboard/
+│   └── src/
+├── tests/
+│   └── test_data.py
 ├── README.md
 ├── requirements.txt
 └── .gitignore
@@ -301,17 +333,75 @@ AtmoGraph-Supply-Chain-Ripple-Predictor/
 - [x] Baseline and GNN output analysis
 - [x] Unified CSV and JSON output generation
 - [x] Week 4 artifact validation
+- [x] FastAPI backend for graph data and heuristic ripple analysis
 - [ ] Additional labelled disruption data collection
 - [ ] GNN training and predictive evaluation
-- [ ] FastAPI integration
-- [ ] React frontend integration
-- [ ] End-to-end system testing
+- [x] FastAPI backend integration
+- [x] React dashboard frontend
+- [x] API and dashboard integration smoke test for NLP event nodes
+- [ ] NLP event-to-node matching and date enrichment
+- [ ] End-to-end testing with broader real-world news data
+
+## Run the API
+
+From the repository root, create the Python 3.11 environment once if needed,
+then install runtime dependencies and start the backend with that interpreter:
+
+```powershell
+# Run once only if the project .venv does not exist
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn src.atmo_graph.app:app --host 127.0.0.1 --port 8000 --http h11 --ws none
+```
+
+The API reads the existing graph, route-influence, embedding, and similarity CSV
+artifacts under `outputs/`, along with `outputs/event_records.json`, at startup.
+The five NLP records are appended as event nodes; no relationships are inferred
+for their unmatched IDs. The API does not load or claim predictions from the
+untrained GNN. The backend uses Python's standard-library CSV reader; Pandas is
+not required by the API. Interactive API documentation is available at
+`http://127.0.0.1:8000/docs`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Backend and artifact status |
+| GET | `/graph` | React-friendly graph nodes and edges |
+| GET | `/ports` | Available source ports |
+| POST | `/analysis/ripple` | Dynamic heuristic analysis |
+| GET | `/gnn/ports/embeddings` | Exploratory port embeddings |
+| GET | `/gnn/ports/similarities` | Exploratory port similarity pairs |
+
+Submit ripple analysis as JSON, for example:
+
+```json
+{"source_port": "PORT_INMAA", "severity": 3}
+```
+
+Severity must be 1, 2, or 3. Ripple scores are relative heuristic estimates,
+not calibrated probabilities. GNN endpoints return untrained exploratory
+outputs and are separate from heuristic analysis.
+
+## Run the dashboard
+
+Start the backend separately using the command above. In another terminal:
+
+```powershell
+cd dashboard
+npm install
+npm run dev
+```
+
+Vite prints the local dashboard URL. The frontend connects to
+`http://127.0.0.1:8000` by default; set `VITE_API_BASE_URL` to override it.
+Vite's Rollup dependency is mapped to the matching official
+`@rollup/wasm-node` build so the Windows native Rollup module is not loaded.
 
 ## Future Scope
 
 - Improve historical disruption data coverage.
 - Train and evaluate the GNN when sufficient labelled data is available.
-- Integrate NLP-extracted disruption events into the supply chain graph.
+- Expand NLP event-to-node mapping and date enrichment beyond the initial
+  five-node graph integration.
 - Connect the graph database, backend and prediction modules.
 - Develop interactive network visualization.
 - Test the integrated application using realistic disruption scenarios.
